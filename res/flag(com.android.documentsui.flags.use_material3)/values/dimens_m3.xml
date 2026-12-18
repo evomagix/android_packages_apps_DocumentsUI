@@ -17,7 +17,7 @@
 <!-- Dimensions/sizes for size Compact (<600dp). -->
 <resources>
     <!-- Material design rounded radius -->
-    <dimen name="material_round_radius_m3">2dp</dimen>
+    <dimen name="material_round_radius_m3">16dp</dimen>
 
     <dimen name="tab_selector_indicator_height_m3">2dp</dimen>
     <dimen name="profile_tab_padding_m3">0dp</dimen>
@@ -52,7 +52,7 @@
     <dimen name="selection_circle_offset">7dp</dimen>
     <dimen name="selection_stroke_size">2dp</dimen>
     <dimen name="list_item_thumbnail_size_m3">40dp</dimen>
-    <dimen name="list_item_thumbnail_corner_radius">8dp</dimen>
+    <dimen name="list_item_thumbnail_corner_radius">12dp</dimen>
     <dimen name="grid_item_icon_size_m3">30dp</dimen>
     <!-- TODO(b/379776735): remove this after use_material3 flag is launched. -->
     <dimen name="progress_bar_height_m3">4dp</dimen>
@@ -108,12 +108,12 @@
     <dimen name="grid_item_nameplate_height">44dp</dimen>
     <dimen name="grid_item_nameplate_padding">4dp</dimen>
     <dimen name="grid_item_nameplate_marginTop">@dimen/space_extra_small_2</dimen>
-    <dimen name="grid_item_nameplate_radius">8dp</dimen>
+    <dimen name="grid_item_nameplate_radius">14dp</dimen>
     <dimen name="grid_item_nameplate_inner_radius">4dp</dimen>
     <!-- TODO(b/379776735): remove this after use_material3 flag is launched. -->
     <dimen name="grid_item_elevation_m3">2dp</dimen>
     <!-- TODO(b/379776735): remove this after use_material3 flag is launched. -->
-    <dimen name="grid_item_radius_m3">12dp</dimen>
+    <dimen name="grid_item_radius_m3">20dp</dimen>
     <dimen name="max_drawer_width_m3">280dp</dimen>
     <dimen name="briefcase_icon_margin_m3">12dp</dimen>
     <dimen name="briefcase_icon_grid_margin">8dp</dimen>
@@ -121,7 +121,7 @@
     <dimen name="briefcase_icon_grid_size">16dp</dimen>
     <dimen name="briefcase_icon_grid_padding">2dp</dimen>
     <dimen name="briefcase_icon_size_photo_m3">24dp</dimen>
-    <dimen name="button_corner_radius_m3">2dp</dimen>
+    <dimen name="button_corner_radius_m3">20dp</dimen>
 
     <dimen name="bottom_sheet_dialog_width">640dp</dimen>
     <dimen name="bottom_sheet_dialog_radius">28dp</dimen>
@@ -201,7 +201,7 @@
     <dimen name="bottom_bar_padding_m3">10dp</dimen>
     <dimen name="bottom_bar_button_height_m3">36dip</dimen>
     <dimen name="bottom_bar_button_horizontal_padding_m3">24dp</dimen>
-    <dimen name="bottom_bar_button_corner_radius_m3">4dp</dimen>
+    <dimen name="bottom_bar_button_corner_radius_m3">20dp</dimen>
 
     <dimen name="inspector_header_height_m3">280dp</dimen>
 
@@ -213,7 +213,7 @@
     <dimen name="search_chip_spacing_m3">8dp</dimen>
     <dimen name="search_chip_half_spacing_m3">4dp</dimen>
     <dimen name="search_chip_icon_padding_m3">4dp</dimen>
-    <dimen name="search_chip_radius_m3">8dp</dimen>
+    <dimen name="search_chip_radius_m3">16dp</dimen>
     <!-- block end -->
 
     <dimen name="search_chip_group_padding_vertical">@dimen/space_extra_small_4</dimen>
@@ -250,7 +250,7 @@
     <dimen name="profile_tab_radius">12dp</dimen>
 
     <dimen name="search_bar_elevation_m3">0dp</dimen>
-    <dimen name="search_bar_radius_m3">8dp</dimen>
+    <dimen name="search_bar_radius_m3">24dp</dimen>
     <dimen name="search_bar_background_margin_start_m3">0dp</dimen>
     <dimen name="search_bar_background_margin_end_m3">0dp</dimen>
     <dimen name="search_bar_margin_m3">0dp</dimen>

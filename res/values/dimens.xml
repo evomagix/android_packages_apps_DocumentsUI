@@ -16,7 +16,7 @@
 
 <resources>
     <!-- Material design rounded radius -->
-    <dimen name="material_round_radius">2dp</dimen>
+    <dimen name="material_round_radius">16dp</dimen>
 
     <dimen name="tab_selector_indicator_height">2dp</dimen>
     <dimen name="profile_tab_padding">0dp</dimen>
@@ -52,12 +52,12 @@
     <dimen name="dir_elevation">8dp</dimen>
     <dimen name="drag_shadow_size">120dp</dimen>
     <dimen name="grid_item_elevation">2dp</dimen>
-    <dimen name="grid_item_radius">2dp</dimen>
+    <dimen name="grid_item_radius">18dp</dimen>
     <dimen name="max_drawer_width">280dp</dimen>
     <dimen name="briefcase_icon_margin">8dp</dimen>
     <dimen name="briefcase_icon_size">14dp</dimen>
     <dimen name="briefcase_icon_size_photo">24dp</dimen>
-    <dimen name="button_corner_radius">2dp</dimen>
+    <dimen name="button_corner_radius">20dp</dimen>
 
     <dimen name="drawer_edge_width">12dp</dimen>
 
@@ -86,7 +86,7 @@
     <dimen name="bottom_bar_padding">10dp</dimen>
     <dimen name="bottom_bar_button_height">36dip</dimen>
     <dimen name="bottom_bar_button_horizontal_padding">24dp</dimen>
-    <dimen name="bottom_bar_button_corner_radius">4dp</dimen>
+    <dimen name="bottom_bar_button_corner_radius">20dp</dimen>
 
     <dimen name="inspector_header_height">280dp</dimen>
 
@@ -116,7 +116,7 @@
     <dimen name="apps_row_item_text_margin_horizontal">8dp</dimen>
 
     <dimen name="search_bar_elevation">3dp</dimen>
-    <dimen name="search_bar_radius">8dp</dimen>
+    <dimen name="search_bar_radius">24dp</dimen>
     <dimen name="search_bar_background_margin_start">0dp</dimen>
     <dimen name="search_bar_background_margin_end">0dp</dimen>
     <dimen name="search_bar_margin">8dp</dimen>
