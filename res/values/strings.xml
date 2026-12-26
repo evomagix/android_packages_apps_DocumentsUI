@@ -123,6 +123,7 @@
     <string name="menu_inspect">Get info</string>
     <!-- Menu item that shows hidden files [CHAR LIMIT=36] -->
     <string name="menu_show_hidden_files">Show hidden files</string>
+    <string name="menu_verify_copy_sha256">Verify copies (SHA-256)</string>
     <!-- Menu item that hides hidden files [CHAR LIMIT=36] -->
     <string name="menu_hide_hidden_files">Don\u2019t show hidden files</string>
     <!-- Menu item that refreshes the file list [CHAR LIMIT=28] -->

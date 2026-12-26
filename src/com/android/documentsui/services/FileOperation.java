@@ -61,6 +61,7 @@ public abstract class FileOperation implements Parcelable {
     private DocumentStack mDestination;
     private Messenger mMessenger = new Messenger(
             new Handler(Looper.getMainLooper(), this::onMessage));
+    private boolean mVerifyCopySha256;
 
     @VisibleForTesting
     FileOperation(@OpType int opType, UrisSupplier srcs, DocumentStack destination) {
@@ -97,6 +98,14 @@ public abstract class FileOperation implements Parcelable {
         mDestination = destination;
     }
 
+    public boolean shouldVerifyCopySha256() {
+        return mVerifyCopySha256;
+    }
+
+    public void setVerifyCopySha256(boolean verify) {
+        mVerifyCopySha256 = verify;
+    }
+
     public void dispose() {
         mSrcs.dispose();
     }
@@ -115,6 +124,7 @@ public abstract class FileOperation implements Parcelable {
         out.writeParcelable(mSrcs, flag);
         out.writeParcelable(mDestination, flag);
         out.writeParcelable(mMessenger, flag);
+        out.writeInt(mVerifyCopySha256 ? 1 : 0);
     }
 
     private FileOperation(Parcel in) {
@@ -122,6 +132,7 @@ public abstract class FileOperation implements Parcelable {
         mSrcs = in.readParcelable(FileOperation.class.getClassLoader());
         mDestination = in.readParcelable(FileOperation.class.getClassLoader());
         mMessenger = in.readParcelable(FileOperation.class.getClassLoader());
+        mVerifyCopySha256 = in.readInt() != 0;
     }
 
     public static class CopyOperation extends FileOperation {
@@ -142,8 +153,10 @@ public abstract class FileOperation implements Parcelable {
 
         @Override
         CopyJob createJob(Context service, Job.Listener listener, String id, Features features) {
-            return new CopyJob(
+            CopyJob job = new CopyJob(
                     service, listener, id, getDestination(), getSrc(), getMessenger(), features);
+            job.setVerifyCopySha256(shouldVerifyCopySha256());
+            return job;
         }
 
         private CopyOperation(Parcel in) {
@@ -261,9 +274,11 @@ public abstract class FileOperation implements Parcelable {
         Job createJob(Context service, Job.Listener listener, String id, Features features) {
             switch(getOpType()) {
                 case OPERATION_MOVE:
-                    return new MoveJob(
+                    MoveJob moveJob = new MoveJob(
                             service, listener, id, getDestination(), getSrc(), mSrcParent,
                             getMessenger(), features);
+                    moveJob.setVerifyCopySha256(shouldVerifyCopySha256());
+                    return moveJob;
                 case OPERATION_DELETE:
                     return new DeleteJobKt(
                             service,

@@ -96,8 +96,12 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.SyncFailedException;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
@@ -117,6 +121,11 @@ class CopyJob extends ResolvedResourcesJob {
     private final Map<String, Long> mDirSizeMap = new ArrayMap<>();
 
     private CopyJobProgressTracker mProgressTracker;
+    private boolean mVerifyCopySha256;
+
+    void setVerifyCopySha256(boolean verify) {
+        mVerifyCopySha256 = verify;
+    }
 
     /**
      * @see @link {@link Job} constructor for most param descriptions.
@@ -398,9 +407,45 @@ class CopyJob extends ResolvedResourcesJob {
         // If not supported, then fallback to byte-by-byte copy/move.
         if (src.authority.equals(dstDirInfo.authority)) {
             if ((src.flags & Document.FLAG_SUPPORTS_COPY) != 0) {
+                final boolean verifyCopy = mVerifyCopySha256
+                        && !src.isDirectory()
+                        && !src.isVirtual();
+                byte[] sourceHash = null;
+                if (verifyCopy) {
+                    try {
+                        sourceHash = computeUriSha256(src.derivedUri);
+                    } catch (ResourceException e) {
+                        Log.w(TAG, "Unable to hash source before optimized copy: "
+                                + src.derivedUri, e);
+                    }
+                }
                 try {
-                    if (DocumentsContract.copyDocument(wrap(getClient(src)), src.derivedUri,
-                            dstDirInfo.derivedUri) != null) {
+                    final Uri copiedUri = DocumentsContract.copyDocument(wrap(getClient(src)),
+                            src.derivedUri, dstDirInfo.derivedUri);
+                    if (copiedUri != null) {
+                        if (sourceHash != null) {
+                            byte[] destinationHash = null;
+                            try {
+                                destinationHash =
+                                        computeUriSha256WithRetry(copiedUri, sourceHash);
+                            } catch (ResourceException e) {
+                                Log.w(TAG, "Unable to verify optimized copy: " + copiedUri, e);
+                            }
+                            if (destinationHash != null
+                                    && !Arrays.equals(sourceHash, destinationHash)) {
+                                try {
+                                    DocumentsContract.deleteDocument(
+                                            wrap(getClient(copiedUri)), copiedUri);
+                                } catch (FileNotFoundException | RemoteException
+                                        | RuntimeException deleteError) {
+                                    Log.w(TAG, "Failed to delete failed copy: " + copiedUri,
+                                            deleteError);
+                                }
+                                throw new ResourceException(
+                                        "SHA-256 verification failed after copying %s to %s.",
+                                        src.derivedUri, copiedUri);
+                            }
+                        }
                         Metrics.logFileOperated(operationType, MetricConsts.OPMODE_PROVIDER);
                         makeOptimizedCopyProgress(src);
                         return;
@@ -637,6 +682,16 @@ class CopyJob extends ResolvedResourcesJob {
                 Metrics.logFileOperated(operationType, MetricConsts.OPMODE_CONVENTIONAL);
             }
 
+            MessageDigest sourceDigest = null;
+            if (mVerifyCopySha256) {
+                try {
+                    sourceDigest = MessageDigest.getInstance("SHA-256");
+                    in = new DigestInputStream(in, sourceDigest);
+                } catch (NoSuchAlgorithmException e) {
+                    Log.e(TAG, "SHA-256 unavailable; skipping copy verification", e);
+                }
+            }
+
             try {
                 dstFile = getClient(dest).openFile(dest.derivedUri, "w", mSignal);
             } catch (FileNotFoundException | RemoteException | RuntimeException e) {
@@ -694,6 +749,21 @@ class CopyJob extends ResolvedResourcesJob {
                     throw new IOException(e);
                 }
                 srcFile.checkError();
+
+                if (sourceDigest != null) {
+                    byte[] sourceHash = sourceDigest.digest();
+                    FileUtils.closeQuietly(out);
+                    out = null;
+                    FileUtils.closeQuietly(dstFile);
+                    dstFile = null;
+                    byte[] destinationHash =
+                            computeUriSha256WithRetry(dest.derivedUri, sourceHash);
+                    if (!isCanceled() && !Arrays.equals(sourceHash, destinationHash)) {
+                        throw new ResourceException(
+                                "SHA-256 verification failed after copying %s to %s.",
+                                src.derivedUri, dest.derivedUri);
+                    }
+                }
             } catch (IOException e) {
                 Metrics.logFileOperationFailure(
                         appContext,
@@ -734,6 +804,82 @@ class CopyJob extends ResolvedResourcesJob {
             FileUtils.closeQuietly(in);
             FileUtils.closeQuietly(out);
         }
+    }
+
+    private byte[] computeUriSha256(Uri uri) throws ResourceException {
+        final MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new ResourceException("SHA-256 unavailable.", e);
+        }
+        ParcelFileDescriptor fd = null;
+        InputStream in = null;
+        try {
+            fd = getClient(uri).openFile(uri, "r", mSignal);
+            in = new ParcelFileDescriptor.AutoCloseInputStream(fd);
+            final byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = in.read(buffer)) > 0) {
+                if (isCanceled()) {
+                    return null;
+                }
+                digest.update(buffer, 0, read);
+            }
+            return digest.digest();
+        } catch (OperationCanceledException e) {
+            return null;
+        } catch (RemoteException | RuntimeException | IOException e) {
+            if (e instanceof DeadObjectException) {
+                releaseClient(uri);
+            }
+            throw new ResourceException("Failed to verify SHA-256 for %s.", uri, e);
+        } finally {
+            FileUtils.closeQuietly(in);
+            if (fd != null) {
+                FileUtils.closeQuietly(fd);
+            }
+        }
+    }
+
+    private byte[] computeUriSha256WithRetry(Uri uri, byte[] sourceHash)
+            throws ResourceException {
+        byte[] lastHash = null;
+        ResourceException lastError = null;
+        int mismatchCount = 0;
+        for (int attempt = 0; attempt < 5; attempt++) {
+            if (isCanceled()) {
+                return null;
+            }
+            lastError = null;
+            try {
+                lastHash = computeUriSha256(uri);
+                if (lastHash == null || Arrays.equals(sourceHash, lastHash)) {
+                    return lastHash;
+                }
+                if (++mismatchCount >= 2) {
+                    return lastHash;
+                }
+            } catch (ResourceException e) {
+                lastHash = null;
+                lastError = e;
+            }
+            if (attempt < 4) {
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
+        if (lastError != null) {
+            throw lastError;
+        }
+        if (lastHash != null) {
+            return lastHash;
+        }
+        throw new ResourceException("Failed to verify SHA-256 for %s.", uri);
     }
 
     /**

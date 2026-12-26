@@ -47,6 +47,7 @@ import com.android.documentsui.base.Features;
 import com.android.documentsui.base.Lookup;
 import com.android.documentsui.base.LookupApplicationName;
 import com.android.documentsui.base.Menus;
+import com.android.documentsui.prefs.LocalPreferences;
 import com.android.documentsui.base.Shared;
 import com.android.documentsui.base.SidebarEntryItemInfo;
 import com.android.documentsui.base.State;
@@ -94,6 +95,16 @@ public final class MenuManager extends com.android.documentsui.MenuManager {
     // TODO(b/378011512): Remove and merge with constructor once visual signals flag is removed.
     public void setJobPanelController(JobPanelController controller) {
         mJobPanelController = controller;
+    }
+
+    @Override
+    protected void updateVerifyCopySha256(MenuItem verifyCopy) {
+        if (verifyCopy == null) {
+            return;
+        }
+        Menus.setEnabledAndVisible(verifyCopy, true);
+        verifyCopy.setCheckable(true);
+        verifyCopy.setChecked(LocalPreferences.getVerifyCopySha256(mContext));
     }
 
     @Override

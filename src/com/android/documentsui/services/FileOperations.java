@@ -29,6 +29,7 @@ import android.util.Log;
 
 import androidx.annotation.IntDef;
 
+import com.android.documentsui.prefs.LocalPreferences;
 import com.android.documentsui.services.FileOperationService.OpType;
 
 import java.lang.annotation.Retention;
@@ -101,6 +102,7 @@ public final class FileOperations {
     public static Intent createBaseIntent(
             Context context, String jobId, FileOperation operation) {
 
+        operation.setVerifyCopySha256(LocalPreferences.getVerifyCopySha256(context));
         Intent intent = new Intent(context, FileOperationService.class);
         intent.putExtra(EXTRA_JOB_ID, jobId);
         intent.putExtra(EXTRA_OPERATION, operation);

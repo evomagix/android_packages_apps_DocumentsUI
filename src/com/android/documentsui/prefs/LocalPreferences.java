@@ -39,6 +39,7 @@ public class LocalPreferences {
     private static final String ROOT_VIEW_MODE_PREFIX = "rootViewMode-";
     private static final String VIEW_MODE_STATE = "viewModeState";
     private static final String SHOW_HIDDEN_FILES = "showHiddenFiles";
+    private static final String VERIFY_COPY_SHA256 = "verifyCopySha256";
     public static final String KEY_SUMMARY_ENABLED = "summaryEnabled";
     public static final String KEY_SUMMARY_CONSENT_STATUS = "summaryConsentStatus";
     public static final String KEY_SUMMARY_CONSENT_TIMESTAMP = "summaryConsentTimestamp";
@@ -130,6 +131,17 @@ public class LocalPreferences {
     public static void setShowHiddenFiles(Context context, boolean showHiddenFiles) {
         getPrefs(context).edit()
                 .putBoolean(SHOW_HIDDEN_FILES, showHiddenFiles)
+                .apply();
+    }
+
+    /** Returns whether copies are verified with SHA-256 after completion. */
+    public static boolean getVerifyCopySha256(Context context) {
+        return getPrefs(context).getBoolean(VERIFY_COPY_SHA256, false);
+    }
+
+    public static void setVerifyCopySha256(Context context, boolean verify) {
+        getPrefs(context).edit()
+                .putBoolean(VERIFY_COPY_SHA256, verify)
                 .apply();
     }
 

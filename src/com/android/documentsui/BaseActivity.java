@@ -1123,6 +1123,9 @@ public abstract class BaseActivity
         } else if (id == getRes(R.id.option_menu_show_hidden_files)) {
             onClickedShowHiddenFiles();
             return true;
+        } else if (id == getRes(R.id.option_menu_verify_copy_sha256)) {
+            onClickedVerifyCopySha256();
+            return true;
         } else if (id == R.id.option_show_summary) {
             if (mInjector.getSummaryProviderManager() != null) {
                 mInjector
@@ -1314,6 +1317,13 @@ public abstract class BaseActivity
 
         // Calls this to trigger either MultiRootDocumentsLoader or DirectoryLoader reloading.
         mInjector.actions.loadDocumentsForCurrentStack();
+    }
+
+    private void onClickedVerifyCopySha256() {
+        Context context = getApplicationContext();
+        boolean verify = !LocalPreferences.getVerifyCopySha256(context);
+        LocalPreferences.setVerifyCopySha256(context, verify);
+        invalidateOptionsMenu();
     }
 
     /**

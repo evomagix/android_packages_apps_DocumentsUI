@@ -89,6 +89,11 @@
             android:visible="false"
             app:showAsAction="never"/>
         <item
+            android:id="@+id/option_menu_verify_copy_sha256"
+            android:title="@string/menu_verify_copy_sha256"
+            android:visible="false"
+            app:showAsAction="never"/>
+        <item
             android:id="@+id/option_menu_launcher"
             android:visible="false"
             app:showAsAction="never"/>

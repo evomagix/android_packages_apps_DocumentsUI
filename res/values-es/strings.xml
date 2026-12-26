@@ -63,6 +63,7 @@
     <string name="menu_rename" msgid="1883113442688817554">"Cambiar nombre"</string>
     <string name="menu_inspect" msgid="7279855349299446224">"Obtener información"</string>
     <string name="menu_show_hidden_files" msgid="5140676344684492769">"Mostrar archivos ocultos"</string>
+    <string name="menu_verify_copy_sha256">"Verificar copias (SHA-256)"</string>
     <string name="menu_hide_hidden_files" msgid="5654495713350153702">"No mostrar archivos ocultos"</string>
     <string name="menu_refresh" msgid="1724946627254685997">"Actualizar"</string>
     <string name="option_show_summary_column" msgid="1008012395393952119">"Mostrar columna de descripción"</string>
