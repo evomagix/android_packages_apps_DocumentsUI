@@ -278,23 +278,6 @@ public abstract class BaseActivity
     @CallSuper
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Handle shortcut intents
-        Intent launchIntent = getIntent();
-        if (launchIntent != null) {
-            String uriString = launchIntent.getStringExtra("DOCUMENT_URI");
-            String mimeType = launchIntent.getStringExtra("DOCUMENT_MIME");
-            if (uriString != null && mimeType != null) {
-                Uri uri = Uri.parse(uriString);
-                Intent intent = new Intent(Intent.ACTION_VIEW);
-                intent.setDataAndType(uri, mimeType);
-                intent.setFlags(
-                        Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK |
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                startActivity(intent);
-                finishAndRemoveTask();
-            }
-        }
-
         // Record the time when onCreate is invoked for metric.
         mStartTime = new Date().getTime();
 
@@ -796,6 +779,14 @@ public abstract class BaseActivity
 
     protected void setContainer() {
         View root = findViewById(getRes(R.id.coordinator_layout));
+        if (Shared.isTelevision(this) && root != null) {
+            // Do not let the root CoordinatorLayout act as an invisible focus sink on TV,
+            // where D-pad navigation relies on real interactive views holding focus.
+            root.setFocusable(false);
+            if (root instanceof ViewGroup) {
+                ((ViewGroup) root).setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+            }
+        }
         // Picker saver container always shows even when it's not in picker/saver mode (in which
         // case it just shows as an empty container), so it's safe to rely on this container to add
         // bottom padding for the right section of the layout.
@@ -963,6 +954,10 @@ public abstract class BaseActivity
     @Override
     public void setRootsDrawerOpen(boolean open) {
         mNavigator.revealRootsDrawer(open);
+    }
+
+    public boolean isRootsDrawerOpen() {
+        return mDrawer != null && mDrawer.isPresent() && mDrawer.isOpen();
     }
 
     @Override
