@@ -175,23 +175,19 @@
             android:theme="@style/DocumentsTheme">
         </activity>
 
-        <!--  Preserve original launcher activity from Nougat. -->
+        <!--  Hidden from launcher: CustomFiles is the user-facing file manager while DocumentsUI remains active for system SAF pickers. -->
         <activity-alias
             android:name=".LauncherActivity"
             android:targetActivity=".files.LauncherActivity"
             android:label="@string/launcher_label"
-            android:exported="true"
+            android:enabled="false"
+            android:exported="false"
             android:resizeableActivity="true"
             android:taskAffinity=""
             android:icon="@drawable/launcher_icon">
             <property
                 android:name="android.window.PROPERTY_SUPPORTS_MULTI_INSTANCE_SYSTEM_UI"
                 android:value="true"/>
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_FILES" />
-            </intent-filter>
         </activity-alias>
 
         <activity
